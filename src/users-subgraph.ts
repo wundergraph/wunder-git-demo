@@ -119,12 +119,25 @@ const resolvers = {
   },
   Owner: {
     __resolveType(obj: any) {
-      return obj.members !== undefined ? 'Organization' : 'User';
+      console.log('[USERS DEBUG] __resolveType called with:', obj);
+      const resolvedType = obj.members !== undefined ? 'Organization' : 'User';
+      console.log('[USERS DEBUG] Resolved type to:', resolvedType);
+      return resolvedType;
     },
     __resolveReference(ref: any) {
+      console.log('[USERS DEBUG] __resolveReference called with:', ref);
       const user = users.find(u => u.id === ref.id);
-      if (user) return user;
-      return organizations.find(o => o.id === ref.id);
+      if (user) {
+        console.log('[USERS DEBUG] Found user:', user.login);
+        return user;
+      }
+      const org = organizations.find(o => o.id === ref.id);
+      if (org) {
+        console.log('[USERS DEBUG] Found organization:', org.login);
+        return org;
+      }
+      console.log('[USERS DEBUG] No user or organization found for id:', ref.id);
+      return null;
     },
   },
   User: {

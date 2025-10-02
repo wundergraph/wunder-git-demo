@@ -40,11 +40,11 @@ interface Owner @key(fields: "id") {
 }
 
 type User implements Owner @key(fields: "id") {
-  id: ID!
+  id: ID! @external
 }
 
 type Organization implements Owner @key(fields: "id") {
-  id: ID!
+  id: ID! @external
 }
 
 enum Visibility {

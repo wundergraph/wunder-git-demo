@@ -162,14 +162,17 @@ const resolvers = {
       return repositories.find(r => r.id === ref.id);
     },
     owner: (repo: any) => {
-      return { __typename: 'Owner', id: repo.ownerId };
-    },
-  },
-  Owner: {
-    __resolveType(obj: any) {
-      // This will be determined by the users subgraph
-      // We just need to return the typename if it exists
-      return obj.__typename || null;
+      console.log('[REPOS DEBUG] Resolving owner for repo:', {
+        repoId: repo.id,
+        repoName: repo.name,
+        ownerId: repo.ownerId
+      });
+      
+      // Return just the reference - let the users subgraph resolve the actual type
+      const ownerRef = { id: repo.ownerId };
+      console.log('[REPOS DEBUG] Returning owner reference:', ownerRef);
+      
+      return ownerRef;
     },
   },
   User: {
