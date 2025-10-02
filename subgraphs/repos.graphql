@@ -1,4 +1,3 @@
-# Repositories Subgraph - Manages repository data
 extend schema
   @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@shareable", "@external"])
 
@@ -14,8 +13,6 @@ type Mutation {
   archiveRepository(id: ID!): Repository!
 }
 
-# Changed from union to interface to allow shared field access
-# This aligns with the Owner interface defined in the users subgraph
 interface RepositoryOwner {
   id: ID!
   login: String!
@@ -46,8 +43,6 @@ type Repository @key(fields: "id") {
   topics: [String!]!
 }
 
-# Owner interface is fully defined in users subgraph
-# We only need stub types here for federation references
 type User implements RepositoryOwner @key(fields: "id") {
   id: ID!
   login: String! @external
@@ -86,4 +81,3 @@ input UpdateRepositoryInput {
   homepageUrl: String
   topics: [String!]
 }
-
