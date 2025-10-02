@@ -166,8 +166,20 @@ const resolvers = {
     },
   },
   Owner: {
+    __resolveType(obj: any) {
+      // This will be determined by the users subgraph
+      // We just need to return the typename if it exists
+      return obj.__typename || null;
+    },
+  },
+  User: {
     __resolveReference(ref: any) {
-      return { id: ref.id };
+      return { __typename: 'User', id: ref.id };
+    },
+  },
+  Organization: {
+    __resolveReference(ref: any) {
+      return { __typename: 'Organization', id: ref.id };
     },
   },
 };

@@ -35,7 +35,15 @@ type Repository @key(fields: "id") {
   topics: [String!]!
 }
 
-type Owner @key(fields: "id") {
+interface Owner @key(fields: "id") {
+  id: ID!
+}
+
+type User implements Owner @key(fields: "id") {
+  id: ID!
+}
+
+type Organization implements Owner @key(fields: "id") {
   id: ID!
 }
 
