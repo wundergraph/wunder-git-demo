@@ -162,18 +162,47 @@ const resolvers = {
       return repositories.find(r => r.id === ref.id);
     },
     owner: (repo: any) => {
+      console.log('[REPOS DEBUG] ===== OWNER RESOLVER CALLED =====');
       console.log('[REPOS DEBUG] Resolving owner for repo:', {
         repoId: repo.id,
         repoName: repo.name,
-        ownerId: repo.ownerId
+        ownerId: repo.ownerId,
+        fullRepoObject: JSON.stringify(repo, null, 2)
       });
       
-      // Return just the reference - let the users subgraph resolve the actual type
-      const ownerRef = { id: repo.ownerId };
-      console.log('[REPOS DEBUG] Returning owner reference:', ownerRef);
+      // Determine the owner type based on ID pattern
+      // IDs 1-99 are users, 100+ are organizations (based on our mock data)
+      const ownerId = repo.ownerId;
+      const isOrganization = parseInt(ownerId) >= 100;
+      const __typename = isOrganization ? 'Organization' : 'User';
+      
+      const ownerRef = {
+        __typename,
+        id: ownerId
+      };
+      
+      console.log('[REPOS DEBUG] Returning owner reference:', {
+        ownerRef,
+        typename: __typename,
+        ownerId: ownerId,
+        isOrganization
+      });
+      console.log('[REPOS DEBUG] ===== OWNER RESOLVER END =====');
       
       return ownerRef;
     },
+  },
+  RepositoryOwner: {
+    __resolveType(obj: any) {
+      console.log('[REPOS DEBUG] RepositoryOwner.__resolveType called with:', obj);
+      // The __typename should already be set by the owner resolver
+      return obj.__typename || 'User';
+    },
+    // Interface field resolver for id
+    id: (owner: any) => {
+      console.log('[REPOS DEBUG] RepositoryOwner.id resolver called with:', owner);
+      return owner.id;
+    }
   },
   User: {
     __resolveReference(ref: any) {
@@ -189,6 +218,39 @@ const resolvers = {
 
 const server = new ApolloServer({
   schema: buildSubgraphSchema({ typeDefs, resolvers }),
+  plugins: [
+    {
+      async requestDidStart(requestContext) {
+        console.log('[REPOS DEBUG] ===== INCOMING REQUEST =====');
+        console.log('[REPOS DEBUG] Query:', requestContext.request.query);
+        console.log('[REPOS DEBUG] Variables:', JSON.stringify(requestContext.request.variables, null, 2));
+        console.log('[REPOS DEBUG] Operation Name:', requestContext.request.operationName);
+        
+        return {
+          async didEncounterErrors(requestContext) {
+            console.log('[REPOS DEBUG] ===== ERRORS ENCOUNTERED =====');
+            requestContext.errors?.forEach((error, index) => {
+              console.log(`[REPOS DEBUG] Error ${index + 1}:`, {
+                message: error.message,
+                path: error.path,
+                extensions: error.extensions,
+                locations: error.locations
+              });
+            });
+          },
+          async willSendResponse(requestContext) {
+            console.log('[REPOS DEBUG] ===== SENDING RESPONSE =====');
+            if (requestContext.response.body.kind === 'single') {
+              console.log('[REPOS DEBUG] Response data:', JSON.stringify(requestContext.response.body.singleResult.data, null, 2));
+              if (requestContext.response.body.singleResult.errors) {
+                console.log('[REPOS DEBUG] Response errors:', JSON.stringify(requestContext.response.body.singleResult.errors, null, 2));
+              }
+            }
+          }
+        };
+      }
+    }
+  ]
 });
 
 const PORT = 4002;

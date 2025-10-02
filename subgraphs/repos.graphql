@@ -14,12 +14,23 @@ type Mutation {
   archiveRepository(id: ID!): Repository!
 }
 
+# Changed from union to interface to allow shared field access
+# This aligns with the Owner interface defined in the users subgraph
+interface RepositoryOwner {
+  id: ID!
+  login: String!
+  name: String
+  avatarUrl: String!
+  url: String!
+  createdAt: String!
+}
+
 type Repository @key(fields: "id") {
   id: ID!
   name: String!
   fullName: String!
   description: String
-  owner: Owner!
+  owner: RepositoryOwner!
   visibility: Visibility!
   defaultBranch: String!
   isArchived: Boolean!
@@ -35,16 +46,24 @@ type Repository @key(fields: "id") {
   topics: [String!]!
 }
 
-interface Owner @key(fields: "id") {
+# Owner interface is fully defined in users subgraph
+# We only need stub types here for federation references
+type User implements RepositoryOwner @key(fields: "id") {
   id: ID!
+  login: String! @external
+  name: String @external
+  avatarUrl: String! @external
+  url: String! @external
+  createdAt: String! @external
 }
 
-type User implements Owner @key(fields: "id") {
-  id: ID! @external
-}
-
-type Organization implements Owner @key(fields: "id") {
-  id: ID! @external
+type Organization implements RepositoryOwner @key(fields: "id") {
+  id: ID!
+  login: String! @external
+  name: String @external
+  avatarUrl: String! @external
+  url: String! @external
+  createdAt: String! @external
 }
 
 enum Visibility {
