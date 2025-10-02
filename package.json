@@ -1,0 +1,23 @@
+{
+  "name": "wundergit-demo-subgraphs",
+  "version": "1.0.0",
+  "description": "Mock subgraph servers for WunderGit demo",
+  "type": "module",
+  "scripts": {
+    "users": "tsx src/users-subgraph.ts",
+    "repos": "tsx src/repos-subgraph.ts",
+    "start": "concurrently \"npm run users\" \"npm run repos\""
+  },
+  "dependencies": {
+    "@apollo/server": "^4.12.2",
+    "@apollo/subgraph": "^2.9.3",
+    "graphql": "^16.9.0",
+    "graphql-tag": "^2.12.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

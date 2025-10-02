@@ -1,0 +1,106 @@
+# Repositories Subgraph V2 - WITH BREAKING CHANGES for demo
+# This version introduces breaking changes to demonstrate Cosmo's detection capabilities
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@shareable", "@external"])
+
+type Query {
+  repository(owner: String!, name: String!): Repository
+  repositories(first: Int = 10): [Repository!]!
+  searchRepositories(query: String!): [Repository!]!
+}
+
+type Mutation {
+  createRepository(input: CreateRepositoryInput!): Repository!
+  updateRepository(id: ID!, input: UpdateRepositoryInput!): Repository!
+  archiveRepository(id: ID!): Repository!
+}
+
+type Repository @key(fields: "id") {
+  id: ID!
+  name: String!
+  fullName: String!
+  description: String
+  owner: Owner! @external
+  visibility: Visibility!
+  defaultBranch: String!
+  isArchived: Boolean!
+  isFork: Boolean!
+  
+  # BREAKING CHANGE 1: Renamed field from stargazerCount to stars
+  stars: Int!
+  
+  # BREAKING CHANGE 2: Changed type from Int! to StargazersConnection!
+  # This allows pagination but breaks existing queries
+  stargazers: StargazersConnection!
+  
+  forkCount: Int!
+  openIssuesCount: Int!
+  createdAt: String!
+  updatedAt: String!
+  pushedAt: String
+  url: String!
+  homepageUrl: String
+  
+  # BREAKING CHANGE 3: Changed from [String!]! to [Topic!]!
+  # Now returns objects instead of strings
+  topics: [Topic!]!
+  
+  # BREAKING CHANGE 4: Removed field - this will break queries using it
+  # openIssuesCount is removed, use issuesConnection instead
+  
+  # NEW: Non-breaking addition
+  issuesConnection: IssuesConnection!
+}
+
+# NEW TYPE: For paginated stargazers
+type StargazersConnection {
+  totalCount: Int!
+  nodes: [User!]!
+}
+
+# NEW TYPE: Topic is now an object instead of string
+type Topic {
+  name: String!
+  stargazerCount: Int!
+}
+
+# NEW TYPE: For issues
+type IssuesConnection {
+  totalCount: Int!
+  openCount: Int!
+  closedCount: Int!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  login: String! @external
+}
+
+type Owner @key(fields: "id") {
+  id: ID!
+  login: String! @external
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+  INTERNAL
+}
+
+input CreateRepositoryInput {
+  name: String!
+  description: String
+  visibility: Visibility!
+  ownerId: ID!
+}
+
+input UpdateRepositoryInput {
+  description: String
+  visibility: Visibility
+  defaultBranch: String
+  homepageUrl: String
+  # BREAKING CHANGE 5: Changed input type from [String!] to [String!]
+  # Actually this is the same, but in real scenario you might change it to [TopicInput!]
+  topics: [String!]
+}
+

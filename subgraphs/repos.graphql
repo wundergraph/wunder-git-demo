@@ -1,0 +1,62 @@
+# Repositories Subgraph - Manages repository data
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@shareable", "@external"])
+
+type Query {
+  repository(owner: String!, name: String!): Repository
+  repositories(first: Int = 10): [Repository!]!
+  searchRepositories(query: String!): [Repository!]!
+}
+
+type Mutation {
+  createRepository(input: CreateRepositoryInput!): Repository!
+  updateRepository(id: ID!, input: UpdateRepositoryInput!): Repository!
+  archiveRepository(id: ID!): Repository!
+}
+
+type Repository @key(fields: "id") {
+  id: ID!
+  name: String!
+  fullName: String!
+  description: String
+  owner: Owner!
+  visibility: Visibility!
+  defaultBranch: String!
+  isArchived: Boolean!
+  isFork: Boolean!
+  stargazerCount: Int!
+  forkCount: Int!
+  openIssuesCount: Int!
+  createdAt: String!
+  updatedAt: String!
+  pushedAt: String
+  url: String!
+  homepageUrl: String
+  topics: [String!]!
+}
+
+type Owner @key(fields: "id") {
+  id: ID!
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+  INTERNAL
+}
+
+input CreateRepositoryInput {
+  name: String!
+  description: String
+  visibility: Visibility!
+  ownerId: ID!
+}
+
+input UpdateRepositoryInput {
+  description: String
+  visibility: Visibility
+  defaultBranch: String
+  homepageUrl: String
+  topics: [String!]
+}
+

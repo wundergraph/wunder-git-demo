@@ -1,0 +1,96 @@
+# Users Subgraph - Manages user and organization data
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@shareable", "@external"])
+
+type Query {
+  user(login: String!): User
+  organization(login: String!): Organization
+  viewer: User
+}
+
+type Mutation {
+  updateUserProfile(input: UpdateUserInput!): User!
+  followUser(userId: ID!): User!
+  unfollowUser(userId: ID!): User!
+}
+
+# Owner interface that both User and Organization implement
+interface Owner @key(fields: "id") {
+  id: ID!
+  login: String!
+  name: String
+  avatarUrl: String!
+  url: String!
+  createdAt: String!
+}
+
+type User implements Owner @key(fields: "id") {
+  id: ID!
+  login: String!
+  name: String
+  email: String
+  avatarUrl: String!
+  bio: String
+  company: String
+  location: String
+  websiteUrl: String
+  twitterUsername: String
+  url: String!
+  createdAt: String!
+  updatedAt: String!
+  
+  # Relationships
+  followers: Int!
+  following: Int!
+  isFollowingViewer: Boolean!
+  isViewerFollowing: Boolean!
+  
+  # Contributions
+  contributionsCollection: ContributionsCollection!
+  repositories: RepositoryConnection!
+  organizations: [Organization!]!
+}
+
+type Organization implements Owner @key(fields: "id") {
+  id: ID!
+  login: String!
+  name: String
+  email: String
+  avatarUrl: String!
+  description: String
+  websiteUrl: String
+  url: String!
+  createdAt: String!
+  updatedAt: String!
+  
+  # Organization specific
+  isVerified: Boolean!
+  members: Int!
+  repositories: RepositoryConnection!
+}
+
+type ContributionsCollection {
+  totalCommitContributions: Int!
+  totalIssueContributions: Int!
+  totalPullRequestContributions: Int!
+  totalRepositoryContributions: Int!
+}
+
+type RepositoryConnection {
+  totalCount: Int!
+  nodes: [Repository!]!
+}
+
+type Repository @key(fields: "id") {
+  id: ID!
+}
+
+input UpdateUserInput {
+  name: String
+  bio: String
+  company: String
+  location: String
+  websiteUrl: String
+  twitterUsername: String
+}
+
